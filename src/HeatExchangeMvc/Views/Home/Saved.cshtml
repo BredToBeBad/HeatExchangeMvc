@@ -1,2 +1,32 @@
 @model IReadOnlyList<SavedCalculation>
-<section class="hero"><p class="eyebrow">АРХИВ РАСЧЁТОВ</p><h1>Сохранённые<br/><span>варианты</span></h1></section><section class="panel">@if(!Model.Any()){<p>Нет сохранённых вариантов. Выполните расчёт и нажмите кнопку сохранения.</p>}else{<div class="tablewrap"><table><thead><tr><th>Название</th><th>Дата</th><th>Действия</th></tr></thead><tbody>@foreach(var x in Model){<tr><td>@x.Name</td><td>@x.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td><td><a asp-action="Open" asp-route-id="@x.Id">Открыть</a><form asp-action="Delete" asp-route-id="@x.Id" method="post" style="display:inline">@Html.AntiForgeryToken()<button class="delete">Удалить</button></form></td></tr>}</tbody></table></div>}</section>
+<section class="hero"><p class="eyebrow">ЛИЧНЫЙ АРХИВ</p><h1>Мои сохранённые<br/><span>варианты</span></h1></section>
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <p>У вас пока нет сохранённых вариантов. Выполните расчёт и сохраните его.</p>
+    }
+    else
+    {
+        <div class="tablewrap">
+            <table>
+                <thead><tr><th>Название</th><th>Дата</th><th>Действия</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <a asp-action="Open" asp-route-id="@item.Id">Открыть</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="inline-form">
+                                @Html.AntiForgeryToken()
+                                <button class="delete" type="submit">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

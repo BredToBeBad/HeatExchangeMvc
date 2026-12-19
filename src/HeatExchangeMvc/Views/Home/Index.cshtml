@@ -12,7 +12,24 @@
 <section class="stats"><div><small>Площадь сечения S, м²</small><b>@r.CrossSectionArea.ToString("F3")</b></div><div><small>Теплоёмкость газа Cг, Вт/К</small><b>@r.GasHeatCapacityRate.ToString("F2")</b></div><div><small>Теплоёмкость материала Cм, Вт/К</small><b>@r.MaterialHeatCapacityRate.ToString("F2")</b></div><div><small>Отношение m</small><b>@r.CapacityRatio.ToString("F4")</b></div></section>
 <section class="panel"><h2>02 / Температурное поле</h2><div class="tablewrap"><table><thead><tr><th>y, м</th><th>x</th><th>Материал t, °C</th><th>Газ T, °C</th><th>|T−t|, °C</th></tr></thead><tbody>@foreach(var p in pts){<tr><td>@p.HeightFromTop.ToString("F2")</td><td>@p.RelativeHeight.ToString("F3")</td><td>@p.MaterialTemperature.ToString("F2")</td><td>@p.GasTemperature.ToString("F2")</td><td>@p.TemperatureDifference.ToString("F2")</td></tr>}</tbody></table></div>
 <form asp-action="Save" method="post" class="save">@Html.AntiForgeryToken()
-<input type="hidden" name="Name" value="@Model.Name"/><input type="hidden" name="LayerHeight" value="@Model.LayerHeight"/><input type="hidden" name="MaterialInletTemperature" value="@Model.MaterialInletTemperature"/><input type="hidden" name="GasInletTemperature" value="@Model.GasInletTemperature"/><input type="hidden" name="GasVelocity" value="@Model.GasVelocity"/><input type="hidden" name="GasVolumetricHeatCapacity" value="@Model.GasVolumetricHeatCapacity"/><input type="hidden" name="MaterialMassFlow" value="@Model.MaterialMassFlow"/><input type="hidden" name="MaterialSpecificHeat" value="@Model.MaterialSpecificHeat"/><input type="hidden" name="VolumetricHeatTransferCoefficient" value="@Model.VolumetricHeatTransferCoefficient"/><input type="hidden" name="ShaftDiameter" value="@Model.ShaftDiameter"/><input type="hidden" name="NumberOfIntervals" value="@Model.NumberOfIntervals"/><button class="secondary">＋ Сохранить вариант расчёта</button></form></section>
+<input type="hidden" name="Name" value="@Model.Name"/><input type="hidden" name="LayerHeight" value="@Model.LayerHeight"/><input type="hidden" name="MaterialInletTemperature" value="@Model.MaterialInletTemperature"/><input type="hidden" name="GasInletTemperature" value="@Model.GasInletTemperature"/><input type="hidden" name="GasVelocity" value="@Model.GasVelocity"/><input type="hidden" name="GasVolumetricHeatCapacity" value="@Model.GasVolumetricHeatCapacity"/><input type="hidden" name="MaterialMassFlow" value="@Model.MaterialMassFlow"/><input type="hidden" name="MaterialSpecificHeat" value="@Model.MaterialSpecificHeat"/><input type="hidden" name="VolumetricHeatTransferCoefficient" value="@Model.VolumetricHeatTransferCoefficient"/><input type="hidden" name="ShaftDiameter" value="@Model.ShaftDiameter"/><input type="hidden" name="NumberOfIntervals" value="@Model.NumberOfIntervals"/><button class="secondary">＋ Сохранить вариант расчёта</button></form>
+<form asp-action="ExportExcel" method="post" id="exportExcelForm" class="save">
+@Html.AntiForgeryToken()
+<input type="hidden" name="Name" value="@Model.Name"/>
+<input type="hidden" name="LayerHeight" value="@Model.LayerHeight"/>
+<input type="hidden" name="MaterialInletTemperature" value="@Model.MaterialInletTemperature"/>
+<input type="hidden" name="GasInletTemperature" value="@Model.GasInletTemperature"/>
+<input type="hidden" name="GasVelocity" value="@Model.GasVelocity"/>
+<input type="hidden" name="GasVolumetricHeatCapacity" value="@Model.GasVolumetricHeatCapacity"/>
+<input type="hidden" name="MaterialMassFlow" value="@Model.MaterialMassFlow"/>
+<input type="hidden" name="MaterialSpecificHeat" value="@Model.MaterialSpecificHeat"/>
+<input type="hidden" name="VolumetricHeatTransferCoefficient" value="@Model.VolumetricHeatTransferCoefficient"/>
+<input type="hidden" name="ShaftDiameter" value="@Model.ShaftDiameter"/>
+<input type="hidden" name="NumberOfIntervals" value="@Model.NumberOfIntervals"/>
+<input type="hidden" name="temperatureChartImage" id="temperatureChartImage"/>
+<input type="hidden" name="differenceChartImage" id="differenceChartImage"/>
+<button type="submit" class="secondary">↓ Скачать результаты и графики в Excel</button>
+</form></section>
 <section class="charts"><div class="panel"><h2>03 / Температуры по высоте</h2><canvas id="tempChart"></canvas></div><div class="panel"><h2>04 / Разность температур</h2><canvas id="diffChart"></canvas></div></section>
 @section Scripts {<script>
 const labels=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pts.Select(x=>x.HeightFromTop)));
@@ -20,5 +37,10 @@ const mat=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pts.Select(x=>x.Ma
 const gas=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pts.Select(x=>x.GasTemperature)));
 const diff=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pts.Select(x=>x.TemperatureDifference)));
 new Chart(document.getElementById('tempChart'),{type:'line',data:{labels,datasets:[{label:'Окатыши',data:mat,borderColor:'#d66b49',tension:.25},{label:'Газ',data:gas,borderColor:'#237c80',tension:.25}]},options:{responsive:true,scales:{x:{title:{display:true,text:'Высота y, м'}},y:{title:{display:true,text:'Температура, °C'}}}}});
-new Chart(document.getElementById('diffChart'),{type:'line',data:{labels,datasets:[{label:'|T − t|',data:diff,borderColor:'#9476c8',fill:true,tension:.25}]},options:{responsive:true,scales:{x:{title:{display:true,text:'Высота y, м'}},y:{title:{display:true,text:'Разность, °C'}}}}});
+const tempChart = new Chart(document.getElementById('tempChart'),{type:'line',data:{labels,datasets:[{label:'Окатыши',data:mat,borderColor:'#d66b49',tension:.25},{label:'Газ',data:gas,borderColor:'#237c80',tension:.25}]},options:{responsive:true,scales:{x:{title:{display:true,text:'Высота y, м'}},y:{title:{display:true,text:'Температура, °C'}}}}});
+const diffChart = new Chart(document.getElementById('diffChart'),{type:'line',data:{labels,datasets:[{label:'|T − t|',data:diff,borderColor:'#9476c8',fill:true,tension:.25}]},options:{responsive:true,scales:{x:{title:{display:true,text:'Высота y, м'}},y:{title:{display:true,text:'Разность, °C'}}}}});
+document.getElementById('exportExcelForm').addEventListener('submit', function () {
+  document.getElementById('temperatureChartImage').value = tempChart.toBase64Image();
+  document.getElementById('differenceChartImage').value = diffChart.toBase64Image();
+});
 </script>}

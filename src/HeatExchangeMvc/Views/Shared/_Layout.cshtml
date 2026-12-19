@@ -1,1 +1,34 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Расчёт теплообмена</title><link rel="stylesheet" href="~/css/site.css"/><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body><header><b>THERMO<span>BED</span></b><nav><a asp-controller="Home" asp-action="Index">Расчёт</a><a asp-controller="Home" asp-action="Saved">Сохранённые варианты</a></nav></header><main>@RenderBody()</main><footer>Модель стационарного противоточного теплообмена · ASP.NET Core MVC</footer>@await RenderSectionAsync("Scripts",false)</body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Расчёт теплообмена</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header>
+    <b>THERMO<span>BED</span></b>
+    <nav>
+        <a asp-controller="Home" asp-action="Index">Расчёт</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Home" asp-action="Saved">Мои расчёты</a>
+            <span class="user-label">@User.Identity.Name</span>
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post" class="nav-form">
+                <button type="submit" class="nav-button">Выйти</button>
+            </form>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Login">Войти</a>
+            <a asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
+        }
+    </nav>
+</header>
+<main>@RenderBody()</main>
+<footer>Модель стационарного противоточного теплообмена · ASP.NET Core MVC</footer>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

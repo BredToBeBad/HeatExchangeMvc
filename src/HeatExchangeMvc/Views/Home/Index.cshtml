@@ -36,7 +36,6 @@ const labels=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pts.Select(x=>x
 const mat=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pts.Select(x=>x.MaterialTemperature)));
 const gas=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pts.Select(x=>x.GasTemperature)));
 const diff=@Html.Raw(System.Text.Json.JsonSerializer.Serialize(pts.Select(x=>x.TemperatureDifference)));
-new Chart(document.getElementById('tempChart'),{type:'line',data:{labels,datasets:[{label:'Окатыши',data:mat,borderColor:'#d66b49',tension:.25},{label:'Газ',data:gas,borderColor:'#237c80',tension:.25}]},options:{responsive:true,scales:{x:{title:{display:true,text:'Высота y, м'}},y:{title:{display:true,text:'Температура, °C'}}}}});
 const tempChart = new Chart(document.getElementById('tempChart'),{type:'line',data:{labels,datasets:[{label:'Окатыши',data:mat,borderColor:'#d66b49',tension:.25},{label:'Газ',data:gas,borderColor:'#237c80',tension:.25}]},options:{responsive:true,scales:{x:{title:{display:true,text:'Высота y, м'}},y:{title:{display:true,text:'Температура, °C'}}}}});
 const diffChart = new Chart(document.getElementById('diffChart'),{type:'line',data:{labels,datasets:[{label:'|T − t|',data:diff,borderColor:'#9476c8',fill:true,tension:.25}]},options:{responsive:true,scales:{x:{title:{display:true,text:'Высота y, м'}},y:{title:{display:true,text:'Разность, °C'}}}}});
 document.getElementById('exportExcelForm').addEventListener('submit', function () {
